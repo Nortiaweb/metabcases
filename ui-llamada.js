@@ -37,6 +37,7 @@ Object.assign(UI, {
     const reaccion = op.ok ? 'Don Anselmo respira aliviado un momento.' : 'Don Anselmo grita: «¡Eso no me lo creo!».';
     UI.ventana(esc(LLAMADAS.titulo), op.ok ? 'verde' : 'rojo',
       `<div class="llamada"><p class="llamada-preg">${op.ok ? '✅' : '❌'} ${esc(reaccion)}</p>
+         <p class="llamada-explica"><b>Lo que le explicamos:</b> ${esc(paso.explica)}</p>
          <div class="pie"><button class="btn" id="llamadaSig">${ultimo ? 'Ver el desenlace' : 'Siguiente pregunta'}</button></div></div>`, true);
     $('llamadaSig').addEventListener('click', () => {
       ll.i++;
