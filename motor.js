@@ -31,7 +31,8 @@ const MOTOR = (() => {
   /* ---------------- creación y lobby ---------------- */
   function nuevaPartida(codigo) {
     return { v: 1, codigo, caso: C.id, fase: 'lobby', jugadores: [], turno: 0, turnoFase: 'inicio', animalFinal: null,
-             dados: null, pasos: 0, seqDados: 0, seqCarta: 0, registro: [], ganador: null, final: null };
+             dados: null, pasos: 0, seqDados: 0, seqCarta: 0, registro: [], ganador: null, final: null,
+             calmado: false, llamadaJug: null };
   }
 
   function unir(G, { id, nombre, avatar }, esAnfitrion) {
@@ -106,6 +107,7 @@ const MOTOR = (() => {
       const j = G.jugadores[G.turno];
       if (!j.conectado) { log(G, `📴 ${j.nombre} está desconectado: se salta su turno.`); continue; }
       if (j.penal > 0) { j.penal--; log(G, `⏳ ${j.nombre} pierde el turno por su acusación fallida.`); continue; }
+      if (!G.calmado && j.id === G.llamadaJug) { log(G, `📞 ${j.nombre} pierde el turno: Don Anselmo sigue llamando.`); continue; }
       break;
     }
     G.turnoFase = 'inicio'; G.dados = null; G.pasos = 0; G.animalFinal = null;
@@ -113,8 +115,14 @@ const MOTOR = (() => {
 
   function finTrasAccion(G, j, animal) {
     const p = j.pos[animal], s = p.tipo === 'sala' ? SALAS[p.id] : null;
-    if (s && s.acusar && !j.resueltos[animal]) { G.turnoFase = 'final'; G.animalFinal = animal; }
-    else avanzarTurno(G);
+    if (s && s.acusar && !j.resueltos[animal]) { G.turnoFase = 'final'; G.animalFinal = animal; return; }
+    if (p.tipo === 'celda' && animal === 'caballo' && llamadaEn(p) && !G.calmado) { G.turnoFase = 'llamada'; G.animalFinal = animal; G.llamadaJug = j.id; return; }
+    avanzarTurno(G);
+  }
+
+  /* Casillas de la llamada de Don Anselmo: solo en el tablero del caballo y mientras no esté calmado. */
+  function llamadaEn(p) {
+    return p.r !== undefined && (C.llamadas || []).some(([r, c]) => r === p.r && c === p.c);
   }
 
   /* ---------------- tarjetas (privadas) ---------------- */
@@ -182,6 +190,15 @@ const MOTOR = (() => {
         j.pos[animal] = { tipo: 'sala', id: s.pasadizo };
         robarTarjeta(G, j, animal, s.pasadizo); finTrasAccion(G, j, animal); return { ok: true };
       }
+      case 'llamada': {
+        if (G.turnoFase !== 'llamada' || G.llamadaJug !== id) return { error: 'No procede.' };
+        if (m.calmado) { G.calmado = true; log(G, `📞 Don Anselmo se calma: el caballo solo está cansado.`); }
+        else log(G, `📞 Don Anselmo sigue preocupado: ${j.nombre} pierde su turno hasta calmarlo.`);
+        G.llamadaJug = m.calmado ? null : id;
+        G.turnoFase = 'inicio'; G.animalFinal = null;
+        avanzarTurno(G);
+        return { ok: true };
+      }
       case 'terminar': {
         if (!['inicio', 'final'].includes(G.turnoFase)) return { error: 'No procede.' };
         avanzarTurno(G); return { ok: true };
@@ -235,7 +252,7 @@ const MOTOR = (() => {
       codigo: G.codigo, fase: G.fase, yoId: id, esAnfitrion: !!(yo && yo.anfitrion),
       jugadores: G.jugadores.map(j => ({ id: j.id, nombre: j.nombre, avatar: j.avatar, color: j.color, conectado: j.conectado,
         anfitrion: j.anfitrion, pos: j.pos, resueltos: j.resueltos, penal: j.penal })),
-      turno: G.turno, turnoFase: G.turnoFase, animalFinal: G.animalFinal,
+      turno: G.turno, turnoFase: G.turnoFase, animalFinal: G.animalFinal, calmado: G.calmado, llamadaJug: G.llamadaJug,
       dados: G.dados, pasos: G.pasos, seqDados: G.seqDados,
       registro: G.registro.slice(0, 40), ganador: G.ganador, final: G.final,
       yo: (yo && G.fase !== 'lobby') ? { archivo: yo.priv.archivo, cartaNueva: yo.priv.cartaNueva, restantes: restantes(G, yo) } : null
