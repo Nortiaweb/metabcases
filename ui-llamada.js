@@ -13,7 +13,9 @@ Object.assign(UI, {
 
   iniciarLlamada() {
     if (UI.V.turnoFase !== 'llamada') { UI.llamadaAbierta = false; return; }
-    UI.llamada = { pasos: LLAMADAS.elegirPasos(), i: 0, aciertos: 0 };
+    if (UI.llamada && UI.llamada.activa) return;                   // ya hay una llamada en curso: no reabrir
+    UI.llamada = { pasos: LLAMADAS.elegirPasos(), i: 0, aciertos: 0, activa: true };
+    UI.llamadaAbierta = true;
     UI.mostrarPasoLlamada();
   },
 
@@ -56,6 +58,7 @@ Object.assign(UI, {
   },
 
   colgarLlamada() {
+    if (UI.llamada) UI.llamada.activa = false;
     UI.llamadaAbierta = false;
     UI.cerrarCapas();
     UI.enviar({ a: 'llamada', calmado: !!UI.llamadaBien });
