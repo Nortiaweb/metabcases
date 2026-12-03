@@ -18,7 +18,7 @@ Object.assign(UI, {
     UI.turnoPrevio = v.turno;
     UI.pintarBarra(); UI.pintarTurno(); UI.pintarRegistro(); UI.pintarTableros();
     UI.construirPrivados(); UI.actualizarArchivos();
-    UI.revisarCarta(); UI.revisarFin();
+    UI.revisarCarta(); UI.revisarFin(); UI.revisarLlamada();
   },
 
   animarDados() {
