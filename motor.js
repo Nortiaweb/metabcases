@@ -116,7 +116,7 @@ const MOTOR = (() => {
   function finTrasAccion(G, j, animal) {
     const p = j.pos[animal], s = p.tipo === 'sala' ? SALAS[p.id] : null;
     if (s && s.acusar && !j.resueltos[animal]) { G.turnoFase = 'final'; G.animalFinal = animal; return; }
-    if (p.tipo === 'celda' && animal === 'caballo' && llamadaEn(p) && !G.calmado) {
+    if (p.tipo === 'celda' && llamadaEn(p) && !G.calmado) {
       j.llamadaPendiente = true;                                  // la llamada se responde en su propio turno
       log(G, `📞 ${j.nombre} recibe una llamada de Don Anselmo.`);
     }
