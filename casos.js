@@ -65,6 +65,9 @@ const CASOS = [
       inicio: [[4, 5], [4, 6], [8, 5], [8, 6], [4, 11], [4, 12]]
     },
 
+    /* Casillas de paso que disparan una llamada del caso 2 (llamadas.js). Solo las ve quien cae en ellas. */
+    llamadas: [[6, 4], [6, 12], [12, 5]],
+
     /* rect = [fila, columna, alto, ancho]; puertas = casillas de paso desde las que se entra */
     salas: [
       { id: "aprisco", nombre: "Aprisco", icono: "🐑", color: "#e9dcc3", imagen: "img/oveja.jpg",

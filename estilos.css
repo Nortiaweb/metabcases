@@ -261,3 +261,10 @@
   .registro li:first-child { background:var(--amarillo-cl); font-weight:600; }
   .tag-privado { font-size:.75rem; background:var(--azul); color:#fff; border-radius:99px; padding:1px 9px; margin-left:6px; vertical-align:middle; }
   .espera { text-align:center; color:var(--gris); }
+
+/* Llamadas del caso 2 */
+.llamada { display:flex; flex-direction:column; gap:12px; }
+.llamada-quien { font-size:1rem; opacity:.85; }
+.llamada-habla { font-size:1.15rem; font-style:italic; margin:4px 0; }
+.llamada-preg { font-size:1.05rem; margin:0; }
+.llamada-opciones { display:flex; flex-direction:column; gap:8px; }
