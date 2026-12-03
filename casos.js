@@ -65,8 +65,8 @@ const CASOS = [
       inicio: [[4, 5], [4, 6], [8, 5], [8, 6], [4, 11], [4, 12]]
     },
 
-    /* Casilla de paso que dispara la llamada de Don Anselmo (solo en el tablero del caballo; motor.js). */
-    llamadas: [[12, 5]],
+    /* Casillas de paso que disparan la llamada de Don Anselmo (solo en el tablero del caballo; motor.js). */
+    llamadas: [[12, 5], [8, 8], [3, 11]],
 
     /* rect = [fila, columna, alto, ancho]; puertas = casillas de paso desde las que se entra */
     salas: [

@@ -50,9 +50,42 @@ const LLAMADAS = {
       explica: 'Al bajar la intensidad, la mitocondria vuelve a poder con el piruvato, así que el lactato deja de acumularse. ' +
                'El corazón y las fibras musculares oxidativas lo oxidan. El hígado lo convierte en glucosa mediante gluconeogénesis (ciclo de Cori) y la devuelve a la sangre. ' +
                'El glucógeno muscular se repone después, a partir de la glucosa de la sangre, y tarda horas. La fuerza vuelve de forma progresiva.'
+    },
+    {
+      habla: '¿Y ha tenido el caballo algún problema con los pies? ¿Le ha salido algo en la piel? Es que lo he visto bajo la luz de la cocina y no me ha gustado nada.',
+      pregunta: '¿Qué le contestas?',
+      opciones: [
+        { texto: 'Nada de eso: el parte solo habla del ejercicio y de su respiración.', ok: true },
+        { texto: 'Sí, seguro que tiene algo en los cascos.', ok: false },
+        { texto: 'Sí, y es contagioso para las ovejas.', ok: false }
+      ],
+      explica: 'El caso solo describe el ejercicio: tres fases, fatiga muscular y respiración más rápida. La glucemia y la oxigenación son normales. ' +
+               'Nada en el caso apunta a un problema de piel o de pies, así que no hay motivo para alarmarse.'
+    },
+    {
+      habla: 'Me han dicho que tendría que dejarle una semana sin comer, para que se reponga. ¿Eso es lo que hay que hacer, verdad? ¡Dígame que sí!',
+      pregunta: '¿Qué le contestas?',
+      opciones: [
+        { texto: 'No hace falta: el glucógeno se repone con la glucosa de la sangre durante la recuperación.', ok: true },
+        { texto: 'Sí, cuanto menos coma, antes se recupera.', ok: false },
+        { texto: 'Sí, con una semana sin comer tendrá fuerza otra vez.', ok: false }
+      ],
+      explica: 'El glucógeno muscular se repone con glucosa de la sangre que entra en el músculo, se fosforila a glucosa-6-fosfato y se incorpora por glucogenogénesis. ' +
+               'Además, el hígado mantiene la glucemia gracias al glucógeno hepático y al lactato que llega por el ciclo de Cori. Ayunar no ayuda; la reposición se hace con una dieta normal.'
+    },
+    {
+      habla: 'Vale, pero entonces, ¿cuánto tarda en reponerse? Quiero saber si puedo ir a la feria del domingo con él.',
+      pregunta: '¿Qué le contestas?',
+      opciones: [
+        { texto: 'Hay que darle tiempo: la reposición del glucógeno es lenta y depende de la glucosa disponible.', ok: true },
+        { texto: 'Mañana mismo estará como nuevo.', ok: false },
+        { texto: 'Nunca más podrá ir a una feria.', ok: false }
+      ],
+      explica: 'La reposición completa no es inmediata. Depende de la glucosa disponible, de la actividad de la glucógeno sintasa y del nivel de ATP en la célula. ' +
+               'Mientras tanto, el hígado sigue manteniendo la glucemia y el lactato se va consumiendo.'
     }
   ],
-  aprueba: 2,
+  aprueba: 4,
   bien: {
     titulo: '🐴 Centella está bien',
     texto: 'Don Anselmo se queda en silencio y dice: «Entonces solo está cansado… ¡como yo después de subir al tercer piso!». ' +
