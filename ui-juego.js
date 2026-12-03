@@ -65,6 +65,7 @@ Object.assign(UI, {
       acc = `<button class="btn claro ancho" onclick="UI.enviar({a:'quedarse'})">⏭ Quedarme donde estoy</button>`;
     } else if (v.turnoFase === 'llamada') {
       msg = 'Don Anselmo te está llamando por su caballo. Responde a la llamada para seguir.';
+      acc = mio ? `<button class="btn ancho" onclick="UI.iniciarLlamada()">📞 Contestar a Don Anselmo</button>` : '';
     } else if (v.turnoFase === 'final') {
       const an = UI.animal(v.animalFinal);
       msg = `Estás en la Clínica del tablero ${an ? UI.de(an) : 'de ese animal'}. Puedes acusar desde allí (botón del tablero) o terminar el turno.`;
