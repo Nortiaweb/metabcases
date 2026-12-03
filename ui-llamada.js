@@ -1,50 +1,69 @@
 /*
  * Ventana de la llamada de Don Anselmo. El servidor (motor.js, fase 'llamada') decide cuándo toca.
- * Al colgar, se envía el resultado: calmado o no. Si no ha calmado, el jugador pierde su turno
- * cada vez que le toque hasta que consiga calmarlo.
+ * Los botones usan onclick en línea, como el resto de la aplicación. Al colgar se envía el resultado:
+ * calmado o no. Si no ha calmado, el jugador pierde su turno cada vez que le toque.
  */
 Object.assign(UI, {
   revisarLlamada() {
     const v = UI.V;
     if (!v || v.turnoFase !== 'llamada' || !UI.esMiTurno() || UI.llamadaAbierta) return;
     UI.llamadaAbierta = true;
-    setTimeout(() => UI.iniciarLlamada(), 1200);      // deja tiempo a la tarjeta de la casilla, si la hay
+    setTimeout(() => UI.iniciarLlamada(), 1200);
   },
 
   iniciarLlamada() {
-    if (UI.V.turnoFase !== 'llamada') { UI.llamadaAbierta = false; return; }
-    if (UI.llamada && UI.llamada.activa) return;                   // ya hay una llamada en curso: no reabrir
-    UI.llamada = { pasos: LLAMADAS.elegirPasos(), i: 0, aciertos: 0, activa: true };
+    if (!UI.V || UI.V.turnoFase !== 'llamada') { UI.llamadaAbierta = false; return; }
+    if (UI.llamada && UI.llamada.activa) return;
+    UI.llamada = { i: -1, aciertos: 0, activa: true, respondida: false };
     UI.llamadaAbierta = true;
-    UI.mostrarPasoLlamada();
+    UI.mostrarIntroLlamada();
+  },
+
+  /* Primero, la situación contada por Don Anselmo. */
+  mostrarIntroLlamada() {
+    UI.ventana(esc(LLAMADAS.titulo), 'amarillo',
+      `<div class="llamada">
+         <div class="llamada-quien">📞 <b>${esc(LLAMADAS.nombre)}</b></div>
+         <p class="llamada-habla">«${esc(LLAMADAS.intro)}»</p>
+         <div class="pie"><button class="btn" onclick="UI.siguienteLlamada()">Vale, pregunte</button></div>
+       </div>`, true);
+  },
+
+  /* Avanza a la siguiente pregunta, en orden. */
+  siguienteLlamada() {
+    const ll = UI.llamada;
+    ll.i++;
+    if (ll.i < LLAMADAS.pasos.length) UI.mostrarPasoLlamada(); else UI.finLlamada();
   },
 
   mostrarPasoLlamada() {
-    const ll = UI.llamada, paso = ll.pasos[ll.i];
+    const ll = UI.llamada, paso = LLAMADAS.pasos[ll.i];
+    ll.respondida = false;
     UI.ventana(esc(LLAMADAS.titulo), 'amarillo',
       `<div class="llamada">
-         <div class="llamada-quien">📞 <b>${esc(LLAMADAS.nombre)}</b> · pregunta ${ll.i + 1} de ${LLAMADAS.pasos}</div>
+         <div class="llamada-quien">📞 <b>${esc(LLAMADAS.nombre)}</b> · pregunta ${ll.i + 1} de ${LLAMADAS.pasos.length}</div>
          <p class="llamada-habla">«${esc(paso.habla)}»</p>
+         <p class="llamada-preg"><b>${esc(paso.pregunta)}</b></p>
          <div class="llamada-opciones">
-           ${paso.opciones.map((o, k) => `<button class="btn claro ancho" data-op="${k}">${esc(o.texto)}</button>`).join('')}
+           ${paso.opciones.map((o, k) => `<button class="btn claro ancho" onclick="UI.responderLlamada(${k})">${esc(o.texto)}</button>`).join('')}
          </div>
        </div>`, true);
-    document.querySelectorAll('#capas [data-op]').forEach(b => b.addEventListener('click', () => UI.responderLlamada(+b.dataset.op)));
   },
 
   responderLlamada(k) {
-    const ll = UI.llamada, op = ll.pasos[ll.i].opciones[k];
+    const ll = UI.llamada;
+    if (!ll || ll.respondida) return;                       // un solo clic por pregunta
+    ll.respondida = true;
+    const paso = LLAMADAS.pasos[ll.i], op = paso.opciones[k];
     if (op.ok) { ll.aciertos++; sonidos.clic(); } else sonidos.mal();
-    const ultimo = ll.i === LLAMADAS.pasos - 1;
+    const ultimo = ll.i === LLAMADAS.pasos.length - 1;
     const reaccion = op.ok ? 'Don Anselmo respira aliviado un momento.' : 'Don Anselmo grita: «¡Eso no me lo creo!».';
     UI.ventana(esc(LLAMADAS.titulo), op.ok ? 'verde' : 'rojo',
-      `<div class="llamada"><p class="llamada-preg">${op.ok ? '✅' : '❌'} ${esc(reaccion)}</p>
+      `<div class="llamada">
+         <p class="llamada-preg">${op.ok ? '✅' : '❌'} ${esc(reaccion)}</p>
          <p class="llamada-explica"><b>Lo que le explicamos:</b> ${esc(paso.explica)}</p>
-         <div class="pie"><button class="btn" id="llamadaSig">${ultimo ? 'Ver el desenlace' : 'Siguiente pregunta'}</button></div></div>`, true);
-    $('llamadaSig').addEventListener('click', () => {
-      ll.i++;
-      if (ll.i < LLAMADAS.pasos) UI.mostrarPasoLlamada(); else UI.finLlamada();
-    });
+         <div class="pie"><button class="btn" onclick="UI.siguienteLlamada()">${ultimo ? 'Ver el desenlace' : 'Siguiente pregunta'}</button></div>
+       </div>`, true);
   },
 
   finLlamada() {
@@ -52,9 +71,11 @@ Object.assign(UI, {
     UI.llamadaBien = bien;
     if (bien) { sonidos.gana(); lluviaConfeti(); } else sonidos.turno();
     UI.ventana(esc(msg.titulo), bien ? 'verde' : 'amarillo',
-      `<div class="llamada"><p class="llamada-preg">${esc(msg.texto)}</p>
-         <p class="ayuda">Aciertos: ${ll.aciertos} de ${LLAMADAS.pasos}. Hacen falta ${LLAMADAS.aprueba}.</p>
-         <div class="pie"><button class="btn" onclick="UI.colgarLlamada()">Colgar</button></div></div>`, true);
+      `<div class="llamada">
+         <p class="llamada-preg">${esc(msg.texto)}</p>
+         <p class="ayuda">Aciertos: ${ll.aciertos} de ${LLAMADAS.pasos.length}. Hacen falta ${LLAMADAS.aprueba}.</p>
+         <div class="pie"><button class="btn" onclick="UI.colgarLlamada()">Colgar</button></div>
+       </div>`, true);
   },
 
   colgarLlamada() {
