@@ -4,15 +4,17 @@
  * calmado o no. Si no ha calmado, el jugador pierde su turno cada vez que le toque.
  */
 Object.assign(UI, {
+  /* Abre sola la llamada cuando llega una pendiente. No bloquea a nadie más: solo se ve en tu pantalla. */
   revisarLlamada() {
-    const v = UI.V;
-    if (!v || v.turnoFase !== 'llamada' || !UI.esMiTurno() || UI.llamadaAbierta) return;
+    const v = UI.V, yo = v && v.jugadores.find(x => x.id === v.yoId);
+    if (!yo || !yo.llamadaPendiente || UI.llamadaAbierta) return;
     UI.llamadaAbierta = true;
-    setTimeout(() => UI.iniciarLlamada(), 1200);
+    setTimeout(() => UI.iniciarLlamada(), 800);
   },
 
   iniciarLlamada() {
-    if (!UI.V || UI.V.turnoFase !== 'llamada') { UI.llamadaAbierta = false; return; }
+    const yo = UI.V && UI.V.jugadores.find(x => x.id === UI.V.yoId);
+    if (!yo || !yo.llamadaPendiente) { UI.llamadaAbierta = false; return; }
     if (UI.llamada && UI.llamada.activa) return;
     UI.llamada = { i: -1, aciertos: 0, activa: true, respondida: false };
     UI.llamadaAbierta = true;

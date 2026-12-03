@@ -53,6 +53,8 @@ Object.assign(UI, {
     const v = UI.V, j = v.jugadores[v.turno], mio = UI.esMiTurno();
     const dados = UI.animando && UI.dadoTmp ? UI.dadoTmp : v.dados;
     let msg = '', acc = '';
+    const yoV = v.jugadores.find(x => x.id === v.yoId);
+    const llamadaYo = yoV && yoV.llamadaPendiente;
     if (v.fase === 'fin') msg = 'La partida ha terminado.';
     else if (UI.animando) msg = 'Rodando los dados…';
     else if (!mio) msg = `Es el turno de <b>${esc(j.nombre)}</b>. Mientras esperas, repasa tus tarjetas y tus notas.`;
@@ -63,9 +65,6 @@ Object.assign(UI, {
     } else if (v.turnoFase === 'mover') {
       msg = `Has sacado <b>${v.pasos}</b>. Toca una casilla iluminada o una sala resaltada, en el tablero de la oveja o en el del caballo.`;
       acc = `<button class="btn claro ancho" onclick="UI.enviar({a:'quedarse'})">⏭ Quedarme donde estoy</button>`;
-    } else if (v.turnoFase === 'llamada') {
-      msg = 'Don Anselmo te está llamando por su caballo. Responde a la llamada para seguir.';
-      acc = mio ? `<button class="btn ancho" onclick="UI.iniciarLlamada()">📞 Contestar a Don Anselmo</button>` : '';
     } else if (v.turnoFase === 'final') {
       const an = UI.animal(v.animalFinal);
       msg = `Estás en la Clínica del tablero ${an ? UI.de(an) : 'de ese animal'}. Puedes acusar desde allí (botón del tablero) o terminar el turno.`;
@@ -75,7 +74,8 @@ Object.assign(UI, {
       <div class="turno-de"><span class="avatar" style="--c:${j.color}">${esc(j.avatar)}</span>
         <div><small>Turno de</small><b>${esc(j.nombre)}${mio ? ' (¡tú!)' : ''}</b></div></div>
       ${dados ? `<div class="dados">${UI.dadoHtml(dados[0], UI.animando)}${UI.dadoHtml(dados[1], UI.animando)}</div>` : ''}
-      <div class="msg">${msg}</div><div class="acciones">${acc}</div>`;
+      <div class="msg">${msg}</div><div class="acciones">${acc}</div>
+      ${llamadaYo ? `<div class="msg"><b>📞 Don Anselmo te ha llamado por su caballo.</b> Puedes contestarle en cualquier momento; los demás siguen jugando.</div><div class="acciones"><button class="btn ancho" onclick="UI.iniciarLlamada()">📞 Contestar a Don Anselmo</button></div>` : ''}`;
   },
 
   pintarRegistro() {

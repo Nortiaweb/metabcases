@@ -32,7 +32,7 @@ const MOTOR = (() => {
   function nuevaPartida(codigo) {
     return { v: 1, codigo, caso: C.id, fase: 'lobby', jugadores: [], turno: 0, turnoFase: 'inicio', animalFinal: null,
              dados: null, pasos: 0, seqDados: 0, seqCarta: 0, registro: [], ganador: null, final: null,
-             calmado: false, llamadaJug: null };
+             calmado: false };
   }
 
   function unir(G, { id, nombre, avatar }, esAnfitrion) {
@@ -107,7 +107,7 @@ const MOTOR = (() => {
       const j = G.jugadores[G.turno];
       if (!j.conectado) { log(G, `📴 ${j.nombre} está desconectado: se salta su turno.`); continue; }
       if (j.penal > 0) { j.penal--; log(G, `⏳ ${j.nombre} pierde el turno por su acusación fallida.`); continue; }
-      if (!G.calmado && j.id === G.llamadaJug) { log(G, `📞 ${j.nombre} pierde el turno: Don Anselmo sigue llamando.`); continue; }
+      if (!G.calmado && j.llamadaFallida) { log(G, `📞 ${j.nombre} pierde el turno: Don Anselmo sigue llamando.`); continue; }
       break;
     }
     G.turnoFase = 'inicio'; G.dados = null; G.pasos = 0; G.animalFinal = null;
@@ -116,7 +116,10 @@ const MOTOR = (() => {
   function finTrasAccion(G, j, animal) {
     const p = j.pos[animal], s = p.tipo === 'sala' ? SALAS[p.id] : null;
     if (s && s.acusar && !j.resueltos[animal]) { G.turnoFase = 'final'; G.animalFinal = animal; return; }
-    if (p.tipo === 'celda' && animal === 'caballo' && llamadaEn(p) && !G.calmado) { G.turnoFase = 'llamada'; G.animalFinal = animal; G.llamadaJug = j.id; return; }
+    if (p.tipo === 'celda' && animal === 'caballo' && llamadaEn(p) && !G.calmado) {
+      j.llamadaPendiente = true;                                  // la llamada se responde en su propio turno
+      log(G, `📞 ${j.nombre} recibe una llamada de Don Anselmo.`);
+    }
     avanzarTurno(G);
   }
 
@@ -146,7 +149,7 @@ const MOTOR = (() => {
     const j = vivo(G, id);
     if (!j) return { error: 'No estás en esta partida.' };
     if (G.fase !== 'juego') return { error: 'La partida no está en marcha.' };
-    if (G.jugadores[G.turno].id !== id) return { error: 'No es tu turno.' };
+    if (m.a !== 'llamada' && G.jugadores[G.turno].id !== id) return { error: 'No es tu turno.' };   // la llamada no depende del turno
     const animal = m.animal;
     if (['mover', 'investigar', 'pasadizo', 'acusar'].includes(m.a) && !ANIMALES.includes(animal)) return { error: 'Animal desconocido.' };
 
@@ -191,12 +194,10 @@ const MOTOR = (() => {
         robarTarjeta(G, j, animal, s.pasadizo); finTrasAccion(G, j, animal); return { ok: true };
       }
       case 'llamada': {
-        if (G.turnoFase !== 'llamada' || G.llamadaJug !== id) return { error: 'No procede.' };
-        if (m.calmado) { G.calmado = true; log(G, `📞 Don Anselmo se calma: el caballo solo está cansado.`); }
-        else log(G, `📞 Don Anselmo sigue preocupado: ${j.nombre} pierde su turno hasta calmarlo.`);
-        G.llamadaJug = m.calmado ? null : id;
-        G.turnoFase = 'inicio'; G.animalFinal = null;
-        avanzarTurno(G);
+        if (!j.llamadaPendiente) return { error: 'No tienes ninguna llamada.' };
+        j.llamadaPendiente = false;
+        if (m.calmado) { G.calmado = true; G.jugadores.forEach(x => { x.llamadaFallida = false; }); log(G, `📞 Don Anselmo se calma: el caballo solo está cansado.`); }
+        else { j.llamadaFallida = true; log(G, `📞 Don Anselmo sigue preocupado: ${j.nombre} pierde su turno hasta calmarlo.`); }
         return { ok: true };
       }
       case 'terminar': {
@@ -251,8 +252,8 @@ const MOTOR = (() => {
     return {
       codigo: G.codigo, fase: G.fase, yoId: id, esAnfitrion: !!(yo && yo.anfitrion),
       jugadores: G.jugadores.map(j => ({ id: j.id, nombre: j.nombre, avatar: j.avatar, color: j.color, conectado: j.conectado,
-        anfitrion: j.anfitrion, pos: j.pos, resueltos: j.resueltos, penal: j.penal })),
-      turno: G.turno, turnoFase: G.turnoFase, animalFinal: G.animalFinal, calmado: G.calmado, llamadaJug: G.llamadaJug,
+        anfitrion: j.anfitrion, pos: j.pos, resueltos: j.resueltos, penal: j.penal, llamadaPendiente: !!j.llamadaPendiente, llamadaFallida: !!j.llamadaFallida })),
+      turno: G.turno, turnoFase: G.turnoFase, animalFinal: G.animalFinal, calmado: G.calmado,
       dados: G.dados, pasos: G.pasos, seqDados: G.seqDados,
       registro: G.registro.slice(0, 40), ganador: G.ganador, final: G.final,
       yo: (yo && G.fase !== 'lobby') ? { archivo: yo.priv.archivo, cartaNueva: yo.priv.cartaNueva, restantes: restantes(G, yo) } : null
